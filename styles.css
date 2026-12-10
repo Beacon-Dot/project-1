@@ -1,0 +1,108 @@
+/* SquadStudy — "desk lamp at night": ink-blue surfaces, one warm amber accent (the timer). */
+:root {
+  color-scheme: dark;
+  --ink: #10141f; --panel: #1a2133; --line: #2a3348;
+  --paper: #e8e6df; --muted: #8e97ab; --lamp: #f2b33d;
+  --mint: #5fd3a6; --coral: #f2727f;
+}
+
+/* ---------- Form controls ---------- */
+.input {
+  width: 100%; border: 1px solid var(--line); border-radius: 0.75rem;
+  background: var(--ink); color: var(--paper); padding: 0.6rem 0.85rem;
+  font-size: 0.95rem; line-height: 1.5;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+.input::placeholder { color: #5c667c; }
+.input:focus { outline: none; border-color: var(--lamp); box-shadow: 0 0 0 3px rgba(242, 179, 61, 0.2); }
+textarea.input { resize: vertical; }
+
+.file-input { display: block; width: 100%; font-size: 0.85rem; color: var(--muted); }
+.file-input::file-selector-button {
+  margin-right: 0.75rem; border: 1px solid var(--line); border-radius: 0.6rem;
+  background: var(--panel); color: var(--paper); padding: 0.4rem 0.8rem; cursor: pointer;
+}
+
+.btn-primary, .btn-ghost {
+  display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem;
+  border-radius: 999px; padding: 0.55rem 1.15rem; font-size: 0.9rem; font-weight: 700;
+  cursor: pointer; transition: background-color 0.15s, transform 0.1s, border-color 0.15s;
+}
+.btn-primary { background: var(--lamp); color: #1d1606; border: 1px solid var(--lamp); }
+.btn-primary:hover:not(:disabled) { background: #f6c561; }
+.btn-ghost { background: transparent; color: var(--paper); border: 1px solid var(--line); }
+.btn-ghost:hover:not(:disabled) { border-color: var(--muted); }
+.btn-primary:active:not(:disabled), .btn-ghost:active:not(:disabled) { transform: scale(0.97); }
+button:disabled { opacity: 0.4; cursor: not-allowed; }
+:focus-visible { outline: 2px solid var(--lamp); outline-offset: 2px; }
+
+/* ---------- Surfaces ---------- */
+.card { border: 1px solid var(--line); border-radius: 1.25rem; background: var(--panel); padding: 1.4rem; }
+.card-title { font-family: "Bricolage Grotesque", system-ui, sans-serif; font-size: 1.3rem; font-weight: 700; letter-spacing: -0.01em; }
+.material-card { border-left: 4px solid var(--line); border-radius: 0.5rem 1.25rem 1.25rem 0.5rem; }
+.material-card[data-has-quiz="true"] { border-left-color: var(--mint); }
+
+.chip {
+  display: inline-flex; align-items: center; gap: 0.3rem; border-radius: 999px;
+  border: 1px solid var(--line); padding: 0.15rem 0.65rem; font-size: 0.8rem; white-space: nowrap;
+}
+.chip-lamp { border-color: rgba(242, 179, 61, 0.5); color: var(--lamp); font-weight: 700; }
+.chip-done { border-color: rgba(95, 211, 166, 0.5); color: var(--mint); }
+
+.empty { padding: 2rem 1rem; text-align: center; color: var(--muted); }
+
+.lamp-dot {
+  width: 2.25rem; height: 2.25rem; border-radius: 999px; background: var(--lamp);
+  box-shadow: 0 0 40px 12px rgba(242, 179, 61, 0.25);
+}
+
+/* ---------- Tabs ---------- */
+.tab-btn {
+  white-space: nowrap; border-bottom: 3px solid transparent; padding: 0.7rem 0.9rem;
+  font-size: 0.95rem; color: var(--muted); transition: color 0.15s, border-color 0.15s;
+}
+.tab-btn:hover { color: var(--paper); }
+.tab-btn.active { color: var(--paper); border-bottom-color: var(--lamp); font-weight: 700; }
+
+/* ---------- Quiz options ---------- */
+.option {
+  width: 100%; text-align: left; border: 1px solid var(--line); border-radius: 0.85rem;
+  background: var(--ink); color: var(--paper); padding: 0.7rem 0.9rem; font-size: 0.95rem;
+  transition: border-color 0.15s, background-color 0.15s;
+}
+.option:hover:not(:disabled) { border-color: var(--muted); }
+.option.selected { border-color: var(--lamp); background: rgba(242, 179, 61, 0.12); }
+.option.correct { border-color: var(--mint); background: rgba(95, 211, 166, 0.14); }
+.option.wrong { border-color: var(--coral); background: rgba(242, 114, 127, 0.14); }
+.option:disabled { opacity: 1; cursor: default; }
+.option .letter { color: var(--muted); font-weight: 700; margin-right: 0.4rem; }
+
+/* ---------- Focus timer: the one bright thing on the page ---------- */
+.timer-card {
+  border: 1px solid var(--line); border-radius: 1.75rem; padding: 1.75rem; text-align: center;
+  background: radial-gradient(120% 80% at 50% 0%, #232b40 0%, var(--panel) 60%);
+}
+.ring-track { fill: none; stroke: var(--line); stroke-width: 9; }
+.ring-progress {
+  fill: none; stroke: var(--lamp); stroke-width: 9; stroke-linecap: round;
+  transition: stroke-dashoffset 0.3s linear;
+}
+#timer-wrap.running .ring-progress { filter: drop-shadow(0 0 8px rgba(242, 179, 61, 0.55)); }
+#timer-wrap.running #timer-display { color: var(--lamp); }
+#timer-wrap.finished #timer-display { animation: glow 1.2s ease-in-out 3; }
+@keyframes glow { 50% { color: var(--lamp); text-shadow: 0 0 24px rgba(242, 179, 61, 0.7); } }
+
+/* ---------- Toast ---------- */
+.toast {
+  position: fixed; left: 50%; bottom: 1.5rem; z-index: 60; max-width: calc(100% - 2rem);
+  transform: translate(-50%, 1rem); opacity: 0; pointer-events: none;
+  border: 1px solid var(--line); border-radius: 999px; background: var(--panel); color: var(--paper);
+  padding: 0.7rem 1.2rem; font-size: 0.9rem; transition: opacity 0.2s, transform 0.2s;
+}
+.toast.show { opacity: 1; transform: translate(-50%, 0); }
+.toast.success { border-color: var(--mint); }
+.toast.error { border-color: var(--coral); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}

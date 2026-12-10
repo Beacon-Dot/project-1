@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SquadStudy</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            ink: "#10141F", panel: "#1A2133", line: "#2A3348",
+            paper: "#E8E6DF", muted: "#8E97AB", lamp: "#F2B33D",
+            mint: "#5FD3A6", coral: "#F2727F",
+          },
+          fontFamily: {
+            display: ['"Bricolage Grotesque"', "system-ui", "sans-serif"],
+            body: ['"Atkinson Hyperlegible"', "system-ui", "sans-serif"],
+          },
+        },
+      },
+    };
+  </script>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body class="min-h-screen bg-ink font-body text-paper antialiased">
+
+  <!-- ===== Login ===== -->
+  <div id="login-screen" class="fixed inset-0 z-50 flex items-center justify-center bg-ink p-4">
+    <form id="login-form" class="w-full max-w-sm rounded-3xl border border-line bg-panel p-8">
+      <div class="lamp-dot mb-6"></div>
+      <h1 class="font-display text-3xl font-extrabold tracking-tight">SquadStudy</h1>
+      <p class="mt-2 text-sm text-muted">Join your squad with a name and the shared passcode.</p>
+      <label class="mt-6 block text-sm">Your name
+        <input id="login-username" required minlength="2" maxlength="30" pattern="[A-Za-z0-9_.\-]+"
+               title="Letters, numbers, dots, dashes and underscores" autocomplete="username" class="input mt-1" />
+      </label>
+      <label class="mt-4 block text-sm">Squad passcode
+        <input id="login-passcode" type="password" required autocomplete="current-password" class="input mt-1" />
+      </label>
+      <p id="login-error" class="mt-3 hidden text-sm text-coral" role="alert"></p>
+      <button type="submit" class="btn-primary mt-6 w-full">Join squad</button>
+    </form>
+  </div>
+
+  <!-- ===== App ===== -->
+  <div id="app" class="hidden">
+    <header class="sticky top-0 z-40 border-b border-line bg-ink/95 backdrop-blur">
+      <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 pt-4">
+        <span class="font-display text-2xl font-extrabold tracking-tight">SquadStudy</span>
+        <div class="flex items-center gap-2 text-sm">
+          <span id="hdr-streak" class="chip" title="Day streak">🔥 0</span>
+          <span id="hdr-xp" class="chip chip-lamp" title="Your XP">0 XP</span>
+          <span id="hdr-user" class="ml-1 font-bold"></span>
+          <button id="logout-btn" class="btn-ghost">Log out</button>
+        </div>
+      </div>
+      <nav class="mx-auto mt-3 flex max-w-6xl gap-1 overflow-x-auto px-4" role="tablist">
+        <button class="tab-btn active" data-tab="materials" role="tab">Study materials</button>
+        <button class="tab-btn" data-tab="quizzes" role="tab">Practice quizzes</button>
+        <button class="tab-btn" data-tab="targets" role="tab">Targets &amp; focus timer</button>
+        <button class="tab-btn" data-tab="leaderboard" role="tab">Leaderboard</button>
+      </nav>
+    </header>
+
+    <main class="mx-auto max-w-6xl px-4 py-8">
+
+      <!-- Materials -->
+      <section id="tab-materials" class="tab-panel">
+        <div class="grid gap-8 lg:grid-cols-3">
+          <form id="material-form" class="card space-y-3 self-start">
+            <h2 class="card-title">Share notes</h2>
+            <input name="title" required maxlength="120" placeholder="Title, e.g. Quadratic equations" class="input" />
+            <input name="subject" required maxlength="60" placeholder="Subject, e.g. Maths" class="input" />
+            <textarea name="content_text" rows="8" class="input"
+                      placeholder="Paste your notes here. Attaching a PDF instead? Its text is pulled in automatically."></textarea>
+            <label class="block text-sm text-muted">Attach a file (PDF, image or text, max 10 MB)
+              <input name="file" type="file" accept=".pdf,.png,.jpg,.jpeg,.webp,.txt,.md" class="file-input mt-1" />
+            </label>
+            <button type="submit" class="btn-primary w-full">Share with squad</button>
+          </form>
+
+          <div class="space-y-4 lg:col-span-2">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <h2 class="card-title">Squad library</h2>
+              <input id="material-filter" type="search" placeholder="Filter by title, subject or person" class="input max-w-xs" />
+            </div>
+            <div id="materials-list" class="space-y-3"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Quizzes -->
+      <section id="tab-quizzes" class="tab-panel hidden">
+        <div class="card">
+          <div class="flex flex-wrap items-center gap-3">
+            <h2 class="card-title flex-1">Practice quiz</h2>
+            <select id="quiz-material" class="input max-w-sm" aria-label="Choose material"></select>
+          </div>
+          <div id="quiz-container" class="mt-6 space-y-6"></div>
+          <div id="quiz-actions" class="mt-6 flex hidden flex-wrap items-center gap-4 border-t border-line pt-5">
+            <button id="quiz-submit" class="btn-primary">Submit answers</button>
+            <span id="quiz-result" class="text-sm" aria-live="polite"></span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Targets & timer -->
+      <section id="tab-targets" class="tab-panel hidden">
+        <div class="grid gap-8 lg:grid-cols-5">
+          <div class="space-y-6 lg:col-span-3">
+            <form id="target-form" class="card space-y-3">
+              <h2 class="card-title">Set a squad target</h2>
+              <input name="title" required maxlength="120" placeholder="e.g. Solve 15 quadratic equations" class="input" />
+              <div class="flex flex-wrap gap-3">
+                <select name="target_type" id="target-type" class="input w-auto flex-1">
+                  <option value="topic">Topic goal (tick it off when done)</option>
+                  <option value="timer">Focus session (timed)</option>
+                </select>
+                <label id="duration-wrap" class="flex hidden items-center gap-2 text-sm text-muted">
+                  <input name="duration_minutes" id="target-duration" type="number" min="1" max="600" value="25" class="input w-24" />
+                  minutes
+                </label>
+              </div>
+              <button type="submit" class="btn-primary">Add target</button>
+            </form>
+            <div id="targets-list" class="space-y-3"></div>
+          </div>
+
+          <aside class="timer-card lg:sticky lg:top-36 lg:col-span-2 self-start">
+            <h2 class="card-title">Focus timer</h2>
+            <p id="timer-label" class="mt-1 min-h-[1.5rem] text-sm text-muted">Load a focus session to begin.</p>
+            <div id="timer-wrap" class="relative mx-auto mt-6 h-60 w-60">
+              <svg viewBox="0 0 200 200" class="h-full w-full -rotate-90" aria-hidden="true">
+                <circle cx="100" cy="100" r="90" class="ring-track" />
+                <circle id="timer-ring" cx="100" cy="100" r="90" class="ring-progress" />
+              </svg>
+              <div id="timer-display" class="absolute inset-0 flex items-center justify-center font-display text-6xl font-bold tabular-nums" role="timer" aria-live="off">00:00</div>
+            </div>
+            <div class="mt-6 flex justify-center gap-3">
+              <button id="timer-start" class="btn-primary" disabled>Start</button>
+              <button id="timer-pause" class="btn-ghost" disabled>Pause</button>
+              <button id="timer-reset" class="btn-ghost" disabled>Reset</button>
+            </div>
+            <p class="mt-4 text-xs text-muted">When it reaches 00:00 the target is marked complete for you (+50 XP).</p>
+          </aside>
+        </div>
+      </section>
+
+      <!-- Leaderboard -->
+      <section id="tab-leaderboard" class="tab-panel hidden">
+        <div class="card">
+          <h2 class="card-title">Leaderboard</h2>
+          <div class="mt-4 overflow-x-auto">
+            <table class="w-full text-left text-sm">
+              <thead class="text-muted">
+                <tr><th class="py-2 pr-4 font-normal">Rank</th><th class="font-normal">Member</th>
+                    <th class="text-right font-normal">Streak</th><th class="pl-4 text-right font-normal">XP</th></tr>
+              </thead>
+              <tbody id="leaderboard-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="/app.js"></script>
+</body>
+</html>
